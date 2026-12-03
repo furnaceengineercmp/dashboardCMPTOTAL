@@ -524,6 +524,43 @@
         body.exporting .excel-pack-row, body.exporting .lvl-box, body.exporting .excel-drill-item, body.exporting #ladleList{
             background-image:none !important; background-color:var(--panel) !important; }
         body.exporting .excel-panel-title{ background:rgba(var(--accent-rgb),.14) !important; }
+
+        /* --- Galeri foto tersimpan + dialog + keterangan korelasi --- */
+        .corr-note{ margin:2px 0 10px; padding:8px 12px; border-radius:10px; font-size:.84rem; font-weight:600; line-height:1.35;
+            background:linear-gradient(90deg,rgba(var(--accent-rgb),.14),rgba(var(--accent-rgb),.04)); border-left:4px solid rgb(var(--accent-rgb)); color:var(--text); }
+        .corr-note::before{ content:'🔗 Korelasi: '; font-weight:700; color:rgb(var(--accent-rgb)); }
+        .gal-h{ font-family:var(--font-head); font-weight:700; font-size:1.05rem; letter-spacing:1px; margin:14px 0 8px; padding-left:10px; border-left:4px solid rgb(var(--accent-rgb)); }
+        .gal-h:first-child{ margin-top:2px; }
+        .gal-grid{ display:grid; gap:8px; align-items:stretch; }
+        .gal-g5{ grid-template-columns:120px repeat(4, minmax(0, 1fr)); }
+        .gal-gauto{ grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); }
+        .gal-th{ font-size:.78rem; font-weight:700; text-align:center; align-self:end; color:var(--text-dim); letter-spacing:.5px; }
+        .gal-date{ font-size:.78rem; display:flex; flex-direction:column; justify-content:center; line-height:1.3; }
+        .gal-batch{ margin:10px 0 6px; font-size:.88rem; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+        .gal-mini{ border:1px solid rgba(var(--accent-rgb),.45); background:rgba(var(--accent-rgb),.08); color:var(--text); font-size:.7rem; font-weight:700; padding:2px 8px; border-radius:999px; cursor:pointer; }
+        .gal-mini:hover{ background:rgb(var(--accent-rgb)); color:#fff; }
+        .gal-tile{ position:relative; aspect-ratio:4/3; border-radius:10px; overflow:hidden; background:#10141a; border:1px solid rgba(var(--accent-rgb),.25); cursor:zoom-in; }
+        .gal-tile img{ width:100%; height:100%; object-fit:contain; display:block; opacity:0; transition:opacity .3s ease; }
+        .gal-tile.loaded img{ opacity:1; }
+        .gal-tile:not(.loaded):not(.err):not(.empty)::after{ content:'memuat…'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#8a93a0; font-size:.72rem; }
+        .gal-tile.err::after{ content:'gagal dimuat'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#e11d48; font-size:.72rem; }
+        .gal-tile.empty{ cursor:default; display:flex; align-items:center; justify-content:center; color:#6b7480; font-size:.8rem; background:rgba(var(--text-rgb),.05); }
+        .gal-cap{ position:absolute; left:0; right:0; bottom:0; padding:12px 6px 3px; font-size:.68rem; color:#fff; background:linear-gradient(transparent,rgba(0,0,0,.72)); pointer-events:none; }
+        .gal-tools{ position:absolute; top:5px; right:5px; display:flex; gap:4px; opacity:0; transition:opacity .2s ease; }
+        .gal-tile:hover .gal-tools, .gal-tile:focus-within .gal-tools{ opacity:1; }
+        @media (hover:none){ .gal-tools{ opacity:1; } }
+        .gal-tools button{ border:0; border-radius:7px; background:rgba(0,0,0,.72); color:#fff; padding:3px 8px; font-size:.82rem; cursor:pointer; }
+        .gal-tools button:hover{ background:rgb(var(--accent-rgb)); }
+        #galLightbox{ position:fixed; inset:0; z-index:10002; background:rgba(0,0,0,.9); display:none; align-items:center; justify-content:center; flex-direction:column; cursor:zoom-out; }
+        #galLightbox img{ max-width:95vw; max-height:84vh; border-radius:8px; }
+        .gal-lb-cap{ color:#cbd2da; font-size:.8rem; margin-top:8px; }
+        .gal-modal{ position:fixed; inset:0; z-index:10001; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; }
+        .gal-modal-box{ background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:22px; width:370px; max-width:92vw; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+        @media (max-width:768px){
+            .gal-g5{ grid-template-columns:70px repeat(4, minmax(0, 1fr)); gap:4px; }
+            .gal-date{ font-size:.62rem; } .gal-th{ font-size:.58rem; }
+            .gal-gauto{ grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); }
+        }
     </style>
 </head>
 <body data-mode="light">
@@ -620,12 +657,11 @@
 <div class="container-fluid py-4">
 
 <div id="viewAnalytics">
-    <!-- Panel KPI 4 Kolom -->
+    <!-- Panel KPI 3 Kolom -->
     <div class="row">
-        <div class="col-md-3"><div class="card kpi-card"><div>Korelasi Grafik 3</div><div id="kpiCorrelation" class="kpi-value" style="font-size:0.78rem; font-weight:600; line-height:1.3;">-</div></div></div>
-        <div class="col-md-3"><div class="card kpi-card"><div>Avg</div><select id="kpiAvgMetric" class="form-select form-select-sm mb-1" onchange="processData()"></select><div id="kpiNi" class="kpi-value">0</div></div></div>
-        <div class="col-md-3"><div class="card kpi-card"><div>Total</div><select id="kpiTotalMetric" class="form-select form-select-sm mb-1" onchange="processData()"></select><div id="kpiTemp" class="kpi-value">0</div></div></div>
-        <div class="col-md-3"><div class="card kpi-card"><div>Entries</div><div id="kpiTotal" class="kpi-value">0</div></div></div>
+        <div class="col-md-4"><div class="card kpi-card"><div>Avg</div><select id="kpiAvgMetric" class="form-select form-select-sm mb-1" onchange="processData()"></select><div id="kpiNi" class="kpi-value">0</div></div></div>
+        <div class="col-md-4"><div class="card kpi-card"><div>Total</div><select id="kpiTotalMetric" class="form-select form-select-sm mb-1" onchange="processData()"></select><div id="kpiTemp" class="kpi-value">0</div></div></div>
+        <div class="col-md-4"><div class="card kpi-card"><div>Entries</div><div id="kpiTotal" class="kpi-value">0</div></div></div>
     </div>
 
     <!-- Panel kontrol mengambang: filter tanggal + ruler + zoom/callout (bisa disembunyikan) -->
@@ -710,6 +746,7 @@
                         <select id="metric3b" class="form-select" onchange="processData()"></select>
                     </div>
                 </div>
+                <div id="kpiCorrelation" class="corr-note">-</div>
                 <div class="chart-container"><canvas id="chart3"></canvas></div>
             </div>
         </div>
@@ -1030,11 +1067,25 @@
         <div class="excel-panel-title">🛠️ Furnace Issued / Notes</div>
         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
           <span class="small text-secondary">Tanggal laporan: <b id="issueDateLabel">-</b></span>
-          <button class="btn btn-sm btn-info" type="button" onclick="issueSave()">💾 Simpan ke GSheet</button>
+          <button class="btn btn-sm btn-info" id="btnIssueSave" type="button" onclick="issueSave()">💾 Simpan ke GSheet</button>
           <span class="small text-secondary" id="issueStatus"></span>
         </div>
         <textarea id="issueText" class="form-control" rows="6" style="font-size:1.05rem;line-height:1.7;" oninput="issueTyped()" placeholder="Tulis satu poin per baris (otomatis diberi nomor di slide), contoh:&#10;Average power 38 MW (Ramp up power to 60 MW)&#10;East-side furnace roof TC reading still inaccurate, need check.&#10;Gantry crane need check."></textarea>
         <div class="excel-note">Berupa deskripsi saja. Tersimpan per tanggal laporan; saat Export PPT/PDF otomatis menjadi slide "Furnace Issued/Notes" (setelah slide dashboard, sebelum slide thermal). Kosongkan kolom ini bila tidak ingin slide-nya.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-12">
+      <div class="excel-panel no-export" id="thermalViewPanel">
+        <div class="excel-panel-title">🌡️ Thermal Corner — 3 Tanggal Terakhir (s/d <span class="gal-date-label"></span>)</div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <button class="btn btn-sm btn-outline-info" type="button" onclick="galleryRefresh(galKey, true)">🔄 Muat ulang</button>
+          <span class="small text-secondary">Klik foto untuk memperbesar. Akun Engineer: arahkan kursor ke foto untuk ↻ ganti atau 🗑 hapus (hapus meminta password sekali per sesi).</span>
+        </div>
+        <div class="small mb-2" id="thermalGalStatus"></div>
+        <div id="thermalGalBody"><div class="text-secondary small">Memuat…</div></div>
       </div>
     </div>
   </div>
@@ -1062,6 +1113,20 @@
         <div class="lbl mt-3 mb-1">Foto tersimpan di GSheet (10 tanggal terakhir)</div>
         <div class="small" id="thermalSavedBox">-</div>
         <div class="excel-note">Kode: TU = Timur Utara (North East), BU = Barat Utara (North West), BS = Barat Selatan (South West), TS = Timur Selatan (South East). Angka 1 = Upper Cooler, 2 = Lower Cooler. Export PPT/PDF memakai 3 tanggal terakhir ≤ tanggal yang dipilih.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-12">
+      <div class="excel-panel no-export" id="captureViewPanel">
+        <div class="excel-panel-title">📸 Screen Capture Laporan — 3 Tanggal Terakhir (s/d <span class="gal-date-label"></span>)</div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <button class="btn btn-sm btn-outline-info" type="button" onclick="galleryRefresh(galKey, true)">🔄 Muat ulang</button>
+          <span class="small text-secondary">Klik foto untuk memperbesar. Akun Engineer: arahkan kursor ke foto untuk ↻ ganti atau 🗑 hapus (hapus meminta password sekali per sesi).</span>
+        </div>
+        <div class="small mb-2" id="captureGalStatus"></div>
+        <div id="captureGalBody"><div class="text-secondary small">Memuat…</div></div>
       </div>
     </div>
   </div>
@@ -1109,6 +1174,20 @@
         <div class="small mt-2 text-secondary" id="capStatus">Klik kotak di atas lalu tekan Ctrl+V untuk menempel screenshot (boleh berkali-kali), atau seret / pilih file gambar.</div>
         <div id="capSavedBox" class="mt-3"></div>
         <div class="excel-note">Gambar tersimpan di GSheet/Drive. Saat export PPT/PDF untuk tanggal yang sama, gambar otomatis menjadi slide (setelah slide thermal, sebelum Thank You).</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-12">
+      <div class="excel-panel no-export" id="trafoViewPanel">
+        <div class="excel-panel-title">⚡ FCE Monitoring Trafo / Cable 33 KV — 3 Tanggal Terakhir (s/d <span class="gal-date-label"></span>)</div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <button class="btn btn-sm btn-outline-info" type="button" onclick="galleryRefresh(galKey, true)">🔄 Muat ulang</button>
+          <span class="small text-secondary">Klik foto untuk memperbesar. Akun Engineer: arahkan kursor ke foto untuk ↻ ganti atau 🗑 hapus (hapus meminta password sekali per sesi).</span>
+        </div>
+        <div class="small mb-2" id="trafoGalStatus"></div>
+        <div id="trafoGalBody"><div class="text-secondary small">Memuat…</div></div>
       </div>
     </div>
   </div>
@@ -1346,6 +1425,7 @@
     }
 
     async function doLogout(silent){
+        try { sessionStorage.removeItem('rkef_del_ok'); } catch (e) {}
         if (currentUser) {
             try { await authPost({ action: 'logout', username: currentUser.username }); } catch (e) {}
         }
@@ -1357,6 +1437,7 @@
     }
 
     function forceLogoutExpired(reason){
+        try { sessionStorage.removeItem('rkef_del_ok'); } catch (e) {}
         if (!currentUser) return;
         sessionStorage.removeItem(SESSION_STORAGE_KEY);
         alert(reason || 'Sesi berakhir, silakan login ulang.');
@@ -1446,6 +1527,13 @@
         if (capP) capP.style.display = captureCanUse() ? '' : 'none';
         const trP = document.getElementById('trafoPanel');
         if (trP) trP.style.display = trafoCanUse() ? '' : 'none';
+        // Selain Engineer: tidak ada input/import/export, hanya melihat galeri 3 tanggal terakhir
+        const eng = isEngineer();
+        const thP = document.getElementById('thermalPanel'); if (thP) thP.style.display = eng ? '' : 'none';
+        ['btnExportPdf', 'btnExportPpt', 'exportStyleSelect'].forEach(function(id){ const e = document.getElementById(id); if (e) e.style.display = eng ? '' : 'none'; });
+        const isT = document.getElementById('issueText'); if (isT) isT.readOnly = !eng;
+        const isB = document.getElementById('btnIssueSave'); if (isB) isB.style.display = eng ? '' : 'none';
+        document.body.classList.toggle('not-engineer', !eng);
     }
 
     function enterApp(){
@@ -1466,7 +1554,7 @@
             // Mode offline: hanya data tersimpan di browser, tanpa sinkron/heartbeat ke server.
             showOfflineBanner();
             ['btnViewInput', 'btnViewAdmin'].forEach(function(id){ const e = document.getElementById(id); if (e) e.style.display = 'none'; });
-            ['capturePanel', 'trafoPanel', 'thermalPanel'].forEach(function(id){ const e = document.getElementById(id); if (e) e.style.display = 'none'; });
+            ['capturePanel', 'trafoPanel', 'thermalPanel', 'thermalViewPanel', 'captureViewPanel', 'trafoViewPanel'].forEach(function(id){ const e = document.getElementById(id); if (e) e.style.display = 'none'; });
             restoreFromCache().then(function(ok){ if (!ok) alert('Belum ada data tersimpan di browser ini.'); });
             return;
         }
@@ -1943,6 +2031,7 @@
     let pendingExportAction = null; // 'pdf' | 'ppt'
 
     function requireExportPassword(actionType){
+        if (!isEngineer()) { alert('Export hanya tersedia untuk akun Engineer.'); return; }
         if (currentUser && currentUser.role === 'engineer') {
             if (actionType === 'pdf') doExportExcelPDF(); else doExportExcelPPT();
             return;
@@ -1984,6 +2073,7 @@
     }
 
     async function doExportExcelPDF(){
+        if (!isEngineer()) return;
         const btn = document.getElementById('btnExportPdf');
         const originalLabel = btn ? btn.innerText : null;
         if (btn) { btn.disabled = true; btn.innerText = '⏳ Menyiapkan PDF...'; }
@@ -2120,6 +2210,7 @@
     }
 
     async function doExportExcelPPT(){
+        if (!isEngineer()) return;
         const btn = document.getElementById('btnExportPpt');
         const originalLabel = btn.innerText;
         btn.disabled = true; btn.innerText = '⏳ Menyiapkan PPT...';
@@ -2486,7 +2577,7 @@
         thermalDraft = [];
         thermalRenderDraft();
         st.textContent = ok + ' foto tersimpan ke GSheet/Drive.';
-        thermalRefreshSaved();
+        thermalRefreshSaved(); galleryRefresh(galKey, true);
     }
     async function thermalFetchList(){
         const res = await fetch(SHEET_WEBAPP_URL + '?action=thermalList&t=' + Date.now() + authQs());
@@ -2878,7 +2969,7 @@
     }
 
     // ==================== INPUT DATA HARIAN (tulis ke sheet Data 2026/2025 per tanggal) ====================
-    const INPUT_ROLES = ['admin', 'engineer', 'supervisor'];   // harus sama dengan INPUT_ROLES di Code.gs
+    const INPUT_ROLES = ['engineer'];   // harus sama dengan INPUT_ROLES di Code.gs
     let inputHeaders = [];        // [{col, letter, title}] hanya kolom yang punya judul
     let inputAllHeaders = [];     // semua kolom (termasuk yang judulnya kosong), dengan judul asli di baris 1 (raw)
     let inputDateCol = 0;
@@ -3267,7 +3358,7 @@
         capDraft = []; capBatchId = '';
         capRenderDraft();
         capStatus(ok + ' gambar tersimpan untuk ' + thermalEsc(date) + '. Akan muncul di slide export tanggal tersebut.', 'text-success');
-        capRefreshSaved();
+        capRefreshSaved(); galleryRefresh(galKey, true);
     }
     async function capRefreshSaved(){
         const box = document.getElementById('capSavedBox'), date = document.getElementById('capDate').value;
@@ -3291,13 +3382,14 @@
             }
         } catch (e) { box.innerHTML = '<span class="text-secondary small">Daftar belum bisa dimuat (' + thermalEsc(e.message) + ')</span>'; }
     }
-    async function capDelete(fileId){
-        if (!confirm('Hapus gambar ini dari GSheet/Drive?')) return;
+    function capDelete(fileId){ requireDeleteAuth(() => capDeleteDo(fileId)); }
+    async function capDeleteDo(fileId){
+        if (!confirm('Hapus gambar ini dari GSheet/Drive?\n\nTindakan ini tidak bisa dibatalkan.')) return;
         try {
             const r = await authPost({ action: 'captureDelete', username: currentUser.username, token: currentUser.token, fileId });
             if (!r || !r.ok) throw new Error((r && r.message) || 'gagal menghapus');
             imgCacheDelete(fileId);
-            capRefreshSaved();
+            capRefreshSaved(); galleryRefresh(galKey, true);
         } catch (e) { capStatus('<span class="text-danger">' + thermalEsc(e.message) + '</span>'); }
     }
     async function capFetchImage(id){
@@ -3358,7 +3450,7 @@
     // ==================== FCE MONITORING TRAFO / CABLE 33 KV ====================
     // Laporan foto thermal (Word) berisi judul foto "TR1 INPUT DS 33 KV", foto thermal + skala suhu, dan foto Visible Light.
     // Judul dibaca untuk menentukan trafo (1/2/3) dan titiknya; hasilnya disimpan ke Drive + sheet "Trafo" dan menjadi 1 slide per trafo.
-    const TRAFO_ROLES = ['admin', 'engineer', 'supervisor'];   // harus sama dengan TRAFO_ROLES di Code.gs
+    const TRAFO_ROLES = ['engineer'];   // harus sama dengan TRAFO_ROLES di Code.gs
     function trafoCanUse(){ return !!(currentUser && TRAFO_ROLES.indexOf(currentUser.role) >= 0); }
     const TRAFO_POINTS = [
         { key: 'INPUT_DS', label: 'INPUT DS 33KV' }, { key: 'OUTPUT_DS', label: 'OUTPUT DS 33KV' },
@@ -3522,7 +3614,7 @@
         trafoDraft = [];
         trafoRenderDraft();
         trafoStatus(ok + ' gambar tersimpan ke GSheet/Drive.' + (skippedVis ? ' ' + skippedVis + ' foto visible dilewati karena titik itu sudah punya foto visible.' : ''), 'text-success');
-        trafoRefreshSaved();
+        trafoRefreshSaved(); galleryRefresh(galKey, true);
     }
     async function trafoRefreshSaved(){
         const el = document.getElementById('trafoSavedBox');
@@ -3539,12 +3631,13 @@
             }).join('');
         } catch (e) { el.textContent = 'Daftar belum bisa dimuat (' + e.message + ')'; }
     }
-    async function trafoDelete(date, trafo, point){
-        if (!confirm('Hapus foto TR' + trafo + ' ' + point + ' tanggal ' + date + ' dari GSheet/Drive?')) return;
+    function trafoDelete(date, trafo, point){ requireDeleteAuth(() => trafoDeleteDo(date, trafo, point)); }
+    async function trafoDeleteDo(date, trafo, point){
+        if (!confirm('Hapus foto TR' + trafo + ' ' + point + ' tanggal ' + date + ' dari GSheet/Drive?\n\nTindakan ini tidak bisa dibatalkan.')) return;
         try {
             const r = await authPost({ action: 'trafoDelete', username: currentUser.username, token: currentUser.token, date, trafo, point });
             if (!r || !r.ok) throw new Error((r && r.message) || 'gagal menghapus');
-            trafoRefreshSaved();
+            trafoRefreshSaved(); galleryRefresh(galKey, true);
         } catch (e) { trafoStatus('<span class="text-danger">' + thermalEsc(e.message) + '</span>'); }
     }
     async function trafoFetchImage(id){
@@ -3668,6 +3761,7 @@
         capSyncDate(row.Date);
         schedulePrefetch(row.Date);
         issueSync(row.Date);
+        galleryRefresh(row.Date);
 
         // ---- POWER ----
         document.getElementById('excPower').innerText = fmtNum(getVal(row, 'power'));
@@ -5134,7 +5228,7 @@
     document.addEventListener('DOMContentLoaded', mobileNavInit);
 
     // ==================== FURNACE ISSUED / NOTES (deskripsi -> slide "Furnace Issued/Notes" di PPT/PDF) ====================
-    const ISSUE_ROLES = ['admin', 'engineer', 'supervisor'];   // harus sama dengan ISSUE_ROLES di Code.gs
+    const ISSUE_ROLES = ['engineer'];   // harus sama dengan ISSUE_ROLES di Code.gs
     let issueDate = '', issueTimer = null;
     function issueLocalKey(d){ return 'rkef_issue_' + d; }
     function issueStatus(msg, cls){ const el = document.getElementById('issueStatus'); if (el) { el.className = 'small ' + (cls || 'text-secondary'); el.textContent = msg; } }
@@ -5207,6 +5301,261 @@
         });
         it.push({ t: 'numlist', lines: lines, x: 0.075 * W, y: 0.20 * H, w: 0.87 * W, h: 0.72 * H, pt: pt * fs, color: '000000' });
         return it;
+    }
+
+    // ==================== GALERI FOTO TERSIMPAN (3 tanggal terakhir) + EDIT/HAPUS KHUSUS ENGINEER ====================
+    function isEngineer(){ return !!(currentUser && currentUser.role === 'engineer' && !offlineMode); }
+    let galKey = '';
+    function galEl(id){ return document.getElementById(id); }
+    function galFmtDate(d){ const p = String(d).split('-'); return (+p[2]) + ' ' + THERMAL_MONTHS[+p[1] - 1] + ' ' + p[0]; }
+    function galStatus(panel, html, cls){ const el = galEl(panel + 'GalStatus'); if (el) { el.className = 'small mb-2 ' + (cls || 'text-secondary'); el.innerHTML = html; } }
+    // antrean unduh gambar (maks 4 sekaligus) supaya server Apps Script tidak kewalahan
+    const galQ = []; let galActive = 0;
+    function galPump(){ while (galActive < 4 && galQ.length) { const t = galQ.shift(); galActive++; t.fn().then(t.res, t.rej).finally(() => { galActive--; galPump(); }); } }
+    function galEnqueue(fn){ return new Promise((res, rej) => { galQ.push({ fn, res, rej }); galPump(); }); }
+
+    function galLightbox(src, cap){
+        let lb = galEl('galLightbox');
+        if (!lb) { lb = document.createElement('div'); lb.id = 'galLightbox'; lb.onclick = () => { lb.style.display = 'none'; }; document.body.appendChild(lb); }
+        lb.innerHTML = '<img src="' + src + '"><div class="gal-lb-cap">' + thermalEsc(cap || '') + ' — klik di mana saja untuk menutup</div>';
+        lb.style.display = 'flex';
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { const lb = galEl('galLightbox'); if (lb) lb.style.display = 'none'; const dg = galEl('galDialog'); if (dg) dg.remove(); } });
+
+    // Dialog sederhana (password / edit teks). onOk boleh mengembalikan teks error -> dialog tetap terbuka.
+    function galDialog(cfg){
+        const old = galEl('galDialog'); if (old) old.remove();
+        const m = document.createElement('div'); m.id = 'galDialog'; m.className = 'gal-modal';
+        m.innerHTML = '<div class="gal-modal-box"><h6 class="mb-2">' + thermalEsc(cfg.title) + '</h6>' +
+            (cfg.note ? '<div class="small text-secondary mb-2">' + thermalEsc(cfg.note) + '</div>' : '') +
+            cfg.fields.map(f => '<label class="form-label small text-secondary mb-1">' + thermalEsc(f.label) + '</label><input class="form-control form-control-sm mb-2" id="gdf_' + f.id + '" type="' + (f.type || 'text') + '" value="' + thermalEsc(f.value || '') + '" placeholder="' + thermalEsc(f.placeholder || '') + '">').join('') +
+            '<div class="small text-danger mb-2" id="galDlgMsg" style="display:none;"></div>' +
+            '<div class="d-flex gap-2"><button class="btn btn-primary btn-sm flex-fill" id="galDlgOk">' + thermalEsc(cfg.okText || 'OK') + '</button><button class="btn btn-secondary btn-sm flex-fill" id="galDlgCancel">Batal</button></div></div>';
+        document.body.appendChild(m);
+        const first = m.querySelector('input'); if (first) first.focus();
+        const ok = async () => {
+            const vals = {}; cfg.fields.forEach(f => { vals[f.id] = galEl('gdf_' + f.id).value; });
+            const b = galEl('galDlgOk'); b.disabled = true;
+            let err;
+            try { err = await cfg.onOk(vals); } catch (e) { err = e.message || 'Gagal.'; }
+            if (err) { const mm = galEl('galDlgMsg'); mm.textContent = err; mm.style.display = 'block'; b.disabled = false; }
+            else m.remove();
+        };
+        galEl('galDlgOk').onclick = ok;
+        galEl('galDlgCancel').onclick = () => m.remove();
+        m.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); }));
+    }
+
+    // Password hapus: ditanyakan SEKALI per sesi login (juga untuk akun engineer), memakai password yang sama dengan password export
+    let deleteUnlocked = false;
+    function requireDeleteAuth(fn){
+        if (!isEngineer()) { alert('Hanya akun Engineer yang boleh menghapus data.'); return; }
+        let ok = deleteUnlocked;
+        try { if (sessionStorage.getItem('rkef_del_ok') === currentUser.username) ok = true; } catch (e) {}
+        if (ok) { fn(); return; }
+        galDialog({
+            title: '🔒 Password untuk menghapus data', note: 'Dibutuhkan sekali untuk sesi ini, meskipun Anda login sebagai Engineer.',
+            fields: [{ id: 'pw', label: 'Password', type: 'password' }], okText: 'Lanjutkan',
+            onOk: async v => {
+                if (!v.pw) return 'Isi password dulu.';
+                const r = await authPost({ action: 'verifyExportPassword', username: currentUser.username, token: currentUser.token, password: v.pw });
+                if (!r || !r.valid) return (r && r.message) || 'Password salah.';
+                deleteUnlocked = true;
+                try { sessionStorage.setItem('rkef_del_ok', currentUser.username); } catch (e) {}
+                setTimeout(fn, 60);
+            }
+        });
+    }
+
+    function galTile(o){
+        const t = document.createElement('div'); t.className = 'gal-tile';
+        const im = document.createElement('img'); im.alt = o.cap || ''; t.appendChild(im);
+        if (o.cap) { const c = document.createElement('div'); c.className = 'gal-cap'; c.textContent = o.cap; t.appendChild(c); }
+        if (o.tools && o.tools.length) {
+            const tl = document.createElement('div'); tl.className = 'gal-tools';
+            o.tools.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.icon; b.title = x.title; b.onclick = e => { e.stopPropagation(); x.fn(); }; tl.appendChild(b); });
+            t.appendChild(tl);
+        }
+        t.onclick = () => { if (im.src) galLightbox(im.src, o.cap); };
+        galEnqueue(() => o.fetch(o.fileId)).then(src => { im.src = src; t.classList.add('loaded'); }).catch(() => t.classList.add('err'));
+        return t;
+    }
+    function galEmptyTile(){ const t = document.createElement('div'); t.className = 'gal-tile empty'; t.textContent = '—'; return t; }
+    function galCell(txt, cls){ const d = document.createElement('div'); d.className = cls || 'gal-th'; d.innerHTML = txt; return d; }
+    function galPick3(rows, selDate, filterFn){
+        const rs = rows.filter(r => r.date <= selDate && (!filterFn || filterFn(r)));
+        return { rs: rs, dates: Array.from(new Set(rs.map(r => r.date))).sort().reverse().slice(0, 3) };
+    }
+    function galPickFile(cb){
+        const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+        inp.onchange = async () => { if (inp.files && inp.files[0]) { try { cb(await capBlobToJpeg(inp.files[0]), inp.files[0].name); } catch (e) { alert('Gambar tidak bisa dibaca: ' + e.message); } } };
+        inp.click();
+    }
+
+    async function galleryRefresh(date, force){
+        if (!date || offlineMode || !currentUser) return;
+        if (!force && date === galKey) return;
+        galKey = date;
+        document.querySelectorAll('.gal-date-label').forEach(e => { e.textContent = galFmtDate(date); });
+        await Promise.all([galThermal(date), galCapture(date), galTrafo(date)].map(p => p.catch(e => {})));
+    }
+
+    // ---------- THERMAL CORNER ----------
+    async function galThermal(date){
+        const body = galEl('thermalGalBody'); if (!body) return;
+        let rows;
+        try { rows = await thermalFetchList(); } catch (e) { body.innerHTML = '<span class="text-secondary small">Foto belum bisa dimuat (' + thermalEsc(e.message) + ')</span>'; return; }
+        const eng = isEngineer();
+        body.innerHTML = '';
+        let any = false;
+        for (const level of [1, 2]) {
+            const pk = galPick3(rows, date, r => /^(TU|BU|BS|TS)[12]$/.test(r.code) && +r.code.slice(2) === level);
+            if (!pk.dates.length) continue;
+            any = true;
+            const h = document.createElement('div'); h.className = 'gal-h'; h.textContent = 'Temperature Profile-Corner (' + THERMAL_LEVELS[level] + ')'; body.appendChild(h);
+            const g = document.createElement('div'); g.className = 'gal-grid gal-g5'; body.appendChild(g);
+            g.appendChild(galCell(''));
+            THERMAL_CORNERS.forEach(c => g.appendChild(galCell(c.label)));
+            pk.dates.forEach(d => {
+                g.appendChild(galCell('<b>' + thermalEsc(galFmtDate(d)) + '</b>' + (eng ? '<br><button type="button" class="gal-mini" title="Hapus semua foto thermal tanggal ini (Upper & Lower)" onclick="galDeleteThermal(\'' + d + '\',\'\')">🗑 tanggal</button>' : ''), 'gal-date'));
+                THERMAL_CORNERS.forEach(c => {
+                    const code = c.key + level, r = pk.rs.find(x => x.date === d && x.code === code);
+                    if (!r) { g.appendChild(galEmptyTile()); return; }
+                    g.appendChild(galTile({
+                        fetch: thermalFetchImageData, fileId: r.fileId, cap: code + ' · ' + galFmtDate(d),
+                        tools: eng ? [{ icon: '↻', title: 'Ganti foto', fn: () => galReplaceThermal(d, code, r.fileId) }, { icon: '🗑', title: 'Hapus foto ini', fn: () => galDeleteThermal(d, code) }] : null
+                    }));
+                });
+            });
+        }
+        if (!any) body.innerHTML = '<span class="text-secondary small">Belum ada foto thermal tersimpan sampai tanggal ini.</span>';
+    }
+    function galReplaceThermal(date, code, oldId){
+        galPickFile(async (img) => {
+            if (!confirm('Ganti foto ' + code + ' tanggal ' + date + ' dengan foto yang dipilih?')) return;
+            galStatus('thermal', 'Mengunggah foto pengganti ' + thermalEsc(code) + '...');
+            try {
+                uploadBusy++;
+                const before = {};
+                try { (await thermalFetchList()).forEach(r => { before[r.date + '|' + r.code] = r.fileId; }); } catch (e) {}
+                const small = await thermalCompress(img.dataUrl);
+                const r = await thermalUploadOne({ action: 'thermalUpload', username: currentUser.username, token: currentUser.token, date, code, fileName: 'edit.jpg', mime: 'image/jpeg', data: small.split(',')[1] }, before, null);
+                if (!r || !r.ok) throw new Error((r && r.message) || 'backend menolak');
+                imgCacheDelete(oldId);
+                galStatus('thermal', 'Foto ' + thermalEsc(code) + ' (' + thermalEsc(date) + ') diganti.', 'text-success');
+                galleryRefresh(galKey, true);
+            } catch (e) { galStatus('thermal', 'Gagal mengganti: ' + thermalEsc(e.message), 'text-danger'); }
+            finally { uploadBusy = Math.max(0, uploadBusy - 1); }
+        });
+    }
+    function galDeleteThermal(date, code){
+        requireDeleteAuth(async () => {
+            const what = code ? ('foto ' + code + ' tanggal ' + date) : ('SEMUA foto thermal tanggal ' + date);
+            if (!confirm('Hapus ' + what + ' dari GSheet/Drive?\n\nTindakan ini tidak bisa dibatalkan.')) return;
+            galStatus('thermal', 'Menghapus...');
+            try {
+                const r = await authPost({ action: 'thermalDelete', username: currentUser.username, token: currentUser.token, date, code: code || '' });
+                if (!r || !r.ok) throw new Error((r && r.message) || 'Backend belum mendukung hapus thermal (tempel Code_issue_tambahan.gs lalu deploy ulang).');
+                (r.fileIds || []).forEach(imgCacheDelete);
+                galStatus('thermal', thermalEsc(what) + ' dihapus.', 'text-success');
+                galleryRefresh(galKey, true); thermalRefreshSaved();
+            } catch (e) { galStatus('thermal', 'Gagal menghapus: ' + thermalEsc(e.message), 'text-danger'); }
+        });
+    }
+
+    // ---------- SCREEN CAPTURE ----------
+    async function galCapture(date){
+        const body = galEl('captureGalBody'); if (!body) return;
+        let rows;
+        try { rows = (await inputApi({ action: 'captureList' })).rows; } catch (e) { body.innerHTML = '<span class="text-secondary small">Capture belum bisa dimuat (' + thermalEsc(e.message) + ')</span>'; return; }
+        const eng = isEngineer(), pk = galPick3(rows, date);
+        body.innerHTML = '';
+        if (!pk.dates.length) { body.innerHTML = '<span class="text-secondary small">Belum ada screen capture tersimpan sampai tanggal ini.</span>'; return; }
+        pk.dates.forEach(d => {
+            const h = document.createElement('div'); h.className = 'gal-h'; h.textContent = galFmtDate(d); body.appendChild(h);
+            const byBatch = {}, order = [];
+            pk.rs.filter(r => r.date === d).forEach(r => { if (!byBatch[r.batch]) { byBatch[r.batch] = []; order.push(r.batch); } byBatch[r.batch].push(r); });
+            order.forEach(b => {
+                const list = byBatch[b].sort((x, y) => x.order - y.order), first = list[0];
+                const title = capCleanText(first.title), label = capCleanLabel(first.label, d);
+                const head = document.createElement('div'); head.className = 'gal-batch';
+                head.innerHTML = '<b>' + thermalEsc(title || '(tanpa judul)') + '</b> <span class="text-secondary">· ' + thermalEsc(label) + '</span>';
+                if (eng) { const eb = document.createElement('button'); eb.type = 'button'; eb.className = 'gal-mini'; eb.textContent = '✏️ Edit judul/label'; eb.onclick = () => galEditCapture(d, b, title, label); head.appendChild(eb); }
+                body.appendChild(head);
+                const g = document.createElement('div'); g.className = 'gal-grid gal-gauto'; body.appendChild(g);
+                list.forEach((r, i) => g.appendChild(galTile({
+                    fetch: capFetchImage, fileId: r.fileId, cap: (title || 'Capture') + ' #' + (i + 1),
+                    tools: eng ? [{ icon: '🗑', title: 'Hapus gambar ini', fn: () => capDelete(r.fileId) }] : null
+                })));
+            });
+        });
+    }
+    function galEditCapture(date, batch, title, label){
+        galDialog({
+            title: '✏️ Edit judul & label slide', note: 'Berlaku untuk semua gambar dalam grup ini (' + date + ').',
+            fields: [{ id: 'title', label: 'Judul slide', value: title }, { id: 'label', label: 'Label tanggal di slide', value: label }], okText: 'Simpan',
+            onOk: async v => {
+                const r = await authPost({ action: 'captureUpdate', username: currentUser.username, token: currentUser.token, date, batch, title: v.title.trim(), label: v.label.trim() });
+                if (!r || !r.ok) return (r && r.message) || 'Backend belum mendukung edit capture (tempel Code_issue_tambahan.gs lalu deploy ulang).';
+                galStatus('capture', 'Judul/label disimpan.', 'text-success');
+                galleryRefresh(galKey, true); capRefreshSaved();
+            }
+        });
+    }
+
+    // ---------- FCE MONITORING TRAFO ----------
+    async function galTrafo(date){
+        const body = galEl('trafoGalBody'); if (!body) return;
+        let rows;
+        try { rows = (await inputApi({ action: 'trafoList' })).rows; } catch (e) { body.innerHTML = '<span class="text-secondary small">Foto trafo belum bisa dimuat (' + thermalEsc(e.message) + ')</span>'; return; }
+        const eng = isEngineer();
+        body.innerHTML = '';
+        let any = false;
+        for (const tr of ['1', '2', '3']) {
+            const rs = rows.filter(r => r.trafo === tr && r.date <= date);
+            if (!rs.length) continue;
+            any = true;
+            const dates = Array.from(new Set(rs.filter(r => r.kind === 'thermal').map(r => r.date))).sort().reverse().slice(0, 3).sort();   // lama -> baru
+            const vis = {};
+            rows.filter(r => r.trafo === tr && r.kind === 'visible').sort((a, b) => (a.date < b.date ? 1 : -1)).forEach(r => { if (!vis[r.point]) vis[r.point] = r; });
+            const titled = rs.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).find(r => r.slideTitle);
+            const slideTitle = (titled && titled.slideTitle) || trafoDefaultTitle(tr);
+            const h = document.createElement('div'); h.className = 'gal-h'; h.textContent = slideTitle; body.appendChild(h);
+            const g = document.createElement('div'); g.className = 'gal-grid gal-g5'; body.appendChild(g);
+            g.appendChild(galCell(''));
+            g.appendChild(galCell('Visible Light'));
+            for (let i = 0; i < 3; i++) g.appendChild(galCell(dates[i] ? '<b>' + thermalEsc(galFmtDate(dates[i])) + '</b>' : ''));
+            TRAFO_POINTS.forEach(p => {
+                const thRows = dates.map(d => rs.find(x => x.kind === 'thermal' && x.point === p.key && x.date === d));
+                if (!vis[p.key] && !thRows.some(Boolean)) return;
+                g.appendChild(galCell(thermalEsc(p.label), 'gal-date'));
+                const v = vis[p.key];
+                g.appendChild(v ? galTile({ fetch: trafoFetchImage, fileId: v.fileId, cap: 'Visible · ' + p.label,
+                    tools: eng ? [{ icon: '↻', title: 'Ganti foto visible', fn: () => galReplaceTrafo(v, slideTitle) }] : null }) : galEmptyTile());
+                for (let i = 0; i < 3; i++) {
+                    const r = thRows[i];
+                    g.appendChild(r ? galTile({ fetch: trafoFetchImage, fileId: r.fileId, cap: 'Thermal · ' + galFmtDate(r.date),
+                        tools: eng ? [{ icon: '↻', title: 'Ganti foto thermal', fn: () => galReplaceTrafo(r, slideTitle) }, { icon: '🗑', title: 'Hapus foto (thermal + visible tanggal ini, titik ini)', fn: () => trafoDelete(r.date, r.trafo, r.point) }] : null }) : galEmptyTile());
+                }
+            });
+        }
+        if (!any) body.innerHTML = '<span class="text-secondary small">Belum ada foto trafo tersimpan sampai tanggal ini.</span>';
+    }
+    function galReplaceTrafo(r, slideTitle){
+        galPickFile(async (img) => {
+            if (!confirm('Ganti foto TR' + r.trafo + ' ' + r.point + ' (' + r.kind + ') tanggal ' + r.date + '?')) return;
+            galStatus('trafo', 'Mengunggah foto pengganti...');
+            try {
+                uploadBusy++;
+                const small = await thermalCompress(img.dataUrl);
+                const resp = await authPostRetry({ action: 'trafoUpload', username: currentUser.username, token: currentUser.token, date: r.date, trafo: r.trafo, point: r.point, kind: r.kind, fileName: 'edit.jpg', mime: 'image/jpeg', data: small.split(',')[1], slideTitle: r.slideTitle || slideTitle }, null, 3);
+                if (!resp || !resp.ok) throw new Error((resp && resp.message) || 'backend menolak');
+                imgCacheDelete(r.fileId);
+                galStatus('trafo', 'Foto diganti.', 'text-success');
+                galleryRefresh(galKey, true); trafoRefreshSaved();
+            } catch (e) { galStatus('trafo', 'Gagal mengganti: ' + thermalEsc(e.message), 'text-danger'); }
+            finally { uploadBusy = Math.max(0, uploadBusy - 1); }
+        });
     }
 
     $(document).ready(function() {
