@@ -529,6 +529,10 @@
         .corr-note{ margin:2px 0 10px; padding:8px 12px; border-radius:10px; font-size:.84rem; font-weight:600; line-height:1.35;
             background:linear-gradient(90deg,rgba(var(--accent-rgb),.14),rgba(var(--accent-rgb),.04)); border-left:4px solid rgb(var(--accent-rgb)); color:var(--text); }
         .corr-note::before{ content:'🔗 Korelasi: '; font-weight:700; color:rgb(var(--accent-rgb)); }
+        .gal-title{ cursor:pointer; display:flex; align-items:center; gap:6px; user-select:none; }
+        .gal-caret{ margin-left:auto; padding:0 8px; opacity:.8; }
+        .gal-collapsed .gal-reload{ display:none; }
+        .gal-collapsed .excel-panel-title{ margin-bottom:6px; }
         .gal-h{ font-family:var(--font-head); font-weight:700; font-size:1.05rem; letter-spacing:1px; margin:14px 0 8px; padding-left:10px; border-left:4px solid rgb(var(--accent-rgb)); }
         .gal-h:first-child{ margin-top:2px; }
         .gal-grid{ display:grid; gap:8px; align-items:stretch; }
@@ -1079,13 +1083,16 @@
   <div class="row">
     <div class="col-lg-12">
       <div class="excel-panel no-export" id="thermalViewPanel">
-        <div class="excel-panel-title">🌡️ Thermal Corner — 3 Tanggal Terakhir (s/d <span class="gal-date-label"></span>)</div>
+        <div class="excel-panel-title gal-title" onclick="galToggle('thermal')" title="Klik untuk menampilkan / menyembunyikan panel ini">🌡️ Thermal Corner — 3 Tanggal Terakhir (s/d <span class="gal-date-label"></span>)<span class="gal-caret" id="thermalGalCaret">▾</span></div>
         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-          <button class="btn btn-sm btn-outline-info" type="button" onclick="galleryRefresh(galKey, true)">🔄 Muat ulang</button>
-          <span class="small text-secondary">Klik foto untuk memperbesar. Akun Engineer: arahkan kursor ke foto untuk ↻ ganti atau 🗑 hapus (hapus meminta password sekali per sesi).</span>
+          <button class="btn btn-sm btn-outline-secondary gal-toggle" id="thermalGalToggle" type="button" onclick="galToggle('thermal')">▾ Sembunyikan</button>
+          <button class="btn btn-sm btn-outline-info gal-reload" type="button" onclick="galleryRefresh(galKey, true)">🔄 Muat ulang</button>
         </div>
-        <div class="small mb-2" id="thermalGalStatus"></div>
-        <div id="thermalGalBody"><div class="text-secondary small">Memuat…</div></div>
+        <div id="thermalGalWrap">
+          <div class="small text-secondary mb-2">Klik foto untuk memperbesar. Akun Engineer: arahkan kursor ke foto untuk ↻ ganti atau 🗑 hapus (hapus meminta password sekali per sesi).</div>
+          <div class="small mb-2" id="thermalGalStatus"></div>
+          <div id="thermalGalBody"><div class="text-secondary small">Memuat…</div></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1120,13 +1127,16 @@
   <div class="row">
     <div class="col-lg-12">
       <div class="excel-panel no-export" id="captureViewPanel">
-        <div class="excel-panel-title">📸 Screen Capture Laporan — 3 Tanggal Terakhir (s/d <span class="gal-date-label"></span>)</div>
+        <div class="excel-panel-title gal-title" onclick="galToggle('capture')" title="Klik untuk menampilkan / menyembunyikan panel ini">📸 Screen Capture Laporan — 3 Tanggal Terakhir (s/d <span class="gal-date-label"></span>)<span class="gal-caret" id="captureGalCaret">▾</span></div>
         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-          <button class="btn btn-sm btn-outline-info" type="button" onclick="galleryRefresh(galKey, true)">🔄 Muat ulang</button>
-          <span class="small text-secondary">Klik foto untuk memperbesar. Akun Engineer: arahkan kursor ke foto untuk ↻ ganti atau 🗑 hapus (hapus meminta password sekali per sesi).</span>
+          <button class="btn btn-sm btn-outline-secondary gal-toggle" id="captureGalToggle" type="button" onclick="galToggle('capture')">▾ Sembunyikan</button>
+          <button class="btn btn-sm btn-outline-info gal-reload" type="button" onclick="galleryRefresh(galKey, true)">🔄 Muat ulang</button>
         </div>
-        <div class="small mb-2" id="captureGalStatus"></div>
-        <div id="captureGalBody"><div class="text-secondary small">Memuat…</div></div>
+        <div id="captureGalWrap">
+          <div class="small text-secondary mb-2">Klik foto untuk memperbesar. Akun Engineer: arahkan kursor ke foto untuk ↻ ganti atau 🗑 hapus (hapus meminta password sekali per sesi).</div>
+          <div class="small mb-2" id="captureGalStatus"></div>
+          <div id="captureGalBody"><div class="text-secondary small">Memuat…</div></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1181,13 +1191,16 @@
   <div class="row">
     <div class="col-lg-12">
       <div class="excel-panel no-export" id="trafoViewPanel">
-        <div class="excel-panel-title">⚡ FCE Monitoring Trafo / Cable 33 KV — 3 Tanggal Terakhir (s/d <span class="gal-date-label"></span>)</div>
+        <div class="excel-panel-title gal-title" onclick="galToggle('trafo')" title="Klik untuk menampilkan / menyembunyikan panel ini">⚡ FCE Monitoring Trafo / Cable 33 KV — 3 Tanggal Terakhir (s/d <span class="gal-date-label"></span>)<span class="gal-caret" id="trafoGalCaret">▾</span></div>
         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-          <button class="btn btn-sm btn-outline-info" type="button" onclick="galleryRefresh(galKey, true)">🔄 Muat ulang</button>
-          <span class="small text-secondary">Klik foto untuk memperbesar. Akun Engineer: arahkan kursor ke foto untuk ↻ ganti atau 🗑 hapus (hapus meminta password sekali per sesi).</span>
+          <button class="btn btn-sm btn-outline-secondary gal-toggle" id="trafoGalToggle" type="button" onclick="galToggle('trafo')">▾ Sembunyikan</button>
+          <button class="btn btn-sm btn-outline-info gal-reload" type="button" onclick="galleryRefresh(galKey, true)">🔄 Muat ulang</button>
         </div>
-        <div class="small mb-2" id="trafoGalStatus"></div>
-        <div id="trafoGalBody"><div class="text-secondary small">Memuat…</div></div>
+        <div id="trafoGalWrap">
+          <div class="small text-secondary mb-2">Klik foto untuk memperbesar. Akun Engineer: arahkan kursor ke foto untuk ↻ ganti atau 🗑 hapus (hapus meminta password sekali per sesi).</div>
+          <div class="small mb-2" id="trafoGalStatus"></div>
+          <div id="trafoGalBody"><div class="text-secondary small">Memuat…</div></div>
+        </div>
       </div>
     </div>
   </div>
@@ -5392,12 +5405,36 @@
         inp.click();
     }
 
+    // Tampil/sembunyikan per panel (pilihan diingat di browser). Panel yang disembunyikan TIDAK mengunduh foto.
+    const GAL_FN = { thermal: galThermal, capture: galCapture, trafo: galTrafo };
+    let galCollapsed = {};
+    try { galCollapsed = JSON.parse(localStorage.getItem('rkef_gal_collapsed') || '{}') || {}; } catch (e) { galCollapsed = {}; }
+    function galApply(p){
+        const c = !!galCollapsed[p];
+        const wrap = galEl(p + 'GalWrap'), panel = galEl(p + 'ViewPanel'), btn = galEl(p + 'GalToggle'), car = galEl(p + 'GalCaret');
+        if (wrap) wrap.style.display = c ? 'none' : '';
+        if (panel) panel.classList.toggle('gal-collapsed', c);
+        if (btn) btn.textContent = c ? '▸ Tampilkan' : '▾ Sembunyikan';
+        if (car) car.textContent = c ? '▸' : '▾';
+    }
+    function galRenderPanel(p, date){
+        if (galCollapsed[p] || !date) return Promise.resolve();
+        return GAL_FN[p](date);
+    }
+    function galToggle(p){
+        galCollapsed[p] = !galCollapsed[p];
+        try { localStorage.setItem('rkef_gal_collapsed', JSON.stringify(galCollapsed)); } catch (e) {}
+        galApply(p);
+        if (!galCollapsed[p] && galKey && !offlineMode && currentUser) galRenderPanel(p, galKey).catch(() => {});
+    }
+    document.addEventListener('DOMContentLoaded', () => Object.keys(GAL_FN).forEach(galApply));
+
     async function galleryRefresh(date, force){
         if (!date || offlineMode || !currentUser) return;
         if (!force && date === galKey) return;
         galKey = date;
         document.querySelectorAll('.gal-date-label').forEach(e => { e.textContent = galFmtDate(date); });
-        await Promise.all([galThermal(date), galCapture(date), galTrafo(date)].map(p => p.catch(e => {})));
+        await Promise.all(Object.keys(GAL_FN).map(p => galRenderPanel(p, date).catch(e => {})));
     }
 
     // ---------- THERMAL CORNER ----------
